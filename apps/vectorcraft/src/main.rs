@@ -1347,8 +1347,14 @@ fn main() -> std::process::ExitCode {
                         app.services.native_menu = vectorcraft_ui_egui::menus::native::install(&cc.egui_ctx, &mut app);
                     }
                 }
+                // Linux global menu (xfce4-panel appmenu, KDE): `None` without a registrar.
+                #[cfg(target_os = "linux")]
+                if !in_window_menus {
+                    app.services.native_menu = vectorcraft_ui_egui::menus::native::install(&cc.egui_ctx, &mut app);
+                }
                 #[cfg(not(target_os = "macos"))]
                 {
+                    #[cfg(not(target_os = "linux"))]
                     let _ = in_window_menus;
                     single_instance::set_ui(&cc.egui_ctx);
                 }

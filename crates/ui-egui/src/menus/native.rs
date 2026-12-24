@@ -2,7 +2,8 @@
 //! each frame, and synced after it.
 
 use craft::keymap::{Chord, CommandRef};
-use craft::menu::{Gate, ItemKind, LayoutOptions, MenuBar, NativeMenu, Node, mac, mac_layout};
+use craft::menu::{Gate, ItemKind, LayoutOptions, MenuBar, NativeMenu, Node, mac};
+use craft::menu::Layout;
 use craft::ui::runtime::commands::{FirePhase, FireSource, Fired, holder};
 
 use crate::VectorcraftApp;
@@ -15,11 +16,19 @@ pub(crate) fn options() -> LayoutOptions<'static> {
     LayoutOptions::new(APP_NAME).label(&translate_label)
 }
 
-/// Install the native menu bar from the app's menus; `None` off macOS or when AppKit refuses it.
+/// The layout for the platform's menu: the Mac's, or the plain desktop one for a Linux global menu.
+pub(crate) fn lay(bar: &MenuBar, options: &LayoutOptions) -> Layout {
+    #[cfg(target_os = "linux")]
+    return craft::menu::desktop_layout(bar, craft::menu::Target::Linux, options);
+    #[cfg(not(target_os = "linux"))]
+    craft::menu::mac_layout(bar, options)
+}
+
+/// Install the native menu bar from the app's menus; `None` without one (the in-window bar stays).
 /// The model is built first so the bar exists before the first frame.
 pub fn install(ctx: &egui::Context, app: &mut VectorcraftApp) -> Option<NativeMenu> {
     refresh(app, ctx);
-    mac::install(ctx, &mac_layout(&stated(app), &options()).bar)
+    mac::install(ctx, &lay(&stated(app), &options()).bar)
 }
 
 /// Once per frame, before the UI: take what the native menu reported and run the clicks.
@@ -63,7 +72,7 @@ pub(crate) fn sync(app: &mut VectorcraftApp, ctx: &egui::Context) {
     let Some(mut menu) = app.services.native_menu.take() else { return };
     let read = || {
         refresh(app, ctx);
-        mac_layout(&stated(app), &options)
+        lay(&stated(app), &options)
     };
     for c in menu.sync_with(&state, read) {
         log::info!("menu: {} is {} on macOS and {} in VectorCraft, which keeps it", c.shortcut.portable(), c.system, c.command.id);

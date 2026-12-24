@@ -6,8 +6,8 @@ use std::process::Command;
 use serde_json::Value;
 
 /// The craft-libs repository and commit the workspace pins (Cargo.toml).
-const REPO: &str = "https://github.com/storytold/craft-libs";
-const REV: &str = "0b7026e9672bbad2d3af5b10591b78fe47958862";
+const REPO: &str = "https://github.com/emad-erfani/craft-libs";
+const REV: &str = "97f16caff20be55b9d3cbb554ffeea5feeafe1fd";
 const PACKAGES: &[(&str, &str, &str)] = &[
     ("craft-pdf", "0.1.0", REV),
     ("krilla", "0.8.2", REV),
@@ -70,7 +70,7 @@ mod tests {
         m["packages"]
             .as_array_mut()
             .unwrap()
-            .push(json!({"name":"craft-print", "version":"0.1.0", "source":"git+https://github.com/storytold/craft-libs?rev=d991bf6792f8ade99c51358bf3c1d902c8cd96b5#d991bf6792f8ade99c51358bf3c1d902c8cd96b5"}));
+            .push(json!({"name":"craft-print", "version":"0.1.0", "source":"git+https://github.com/emad-erfani/craft-libs?rev=d991bf6792f8ade99c51358bf3c1d902c8cd96b5#d991bf6792f8ade99c51358bf3c1d902c8cd96b5"}));
         assert!(validate(&m).is_ok());
     }
 
@@ -93,7 +93,7 @@ mod tests {
             for (field, value) in [
                 ("source", Value::Null),
                 ("source", json!("registry+https://github.com/rust-lang/crates.io-index")),
-                ("source", json!("git+https://github.com/storytold/craft-libs?branch=main#other")),
+                ("source", json!("git+https://github.com/emad-erfani/craft-libs?branch=main#other")),
                 ("source", json!(source("92d392cff132eaf53e13afff77f38b5c11b73aa0"))),
                 ("version", json!("0.99.0")),
             ] {

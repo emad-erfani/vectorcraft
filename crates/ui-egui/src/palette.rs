@@ -473,7 +473,7 @@ fn menu_homes(bar: &MenuBar) -> HashMap<String, Home> {
 fn home_bar(app: &VectorcraftApp) -> std::borrow::Cow<'_, MenuBar> {
     if app.services.native_menu.is_some() {
         // PLAN: assumed menus-w7 `pub(crate) fn options() -> craft::menu::LayoutOptions<'static>` in a `pub(crate) mod native` of `menus`
-        std::borrow::Cow::Owned(craft::menu::mac_layout(&app.menus.bar, &crate::menus::native::options()).bar)
+        std::borrow::Cow::Owned(crate::menus::native::lay(&app.menus.bar, &crate::menus::native::options()).bar)
     } else {
         std::borrow::Cow::Borrowed(&app.menus.laid)
     }
