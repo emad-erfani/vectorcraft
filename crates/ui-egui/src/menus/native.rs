@@ -17,11 +17,31 @@ pub(crate) fn options() -> LayoutOptions<'static> {
 }
 
 /// The layout for the platform's menu: the Mac's, or the plain desktop one for a Linux global menu.
+/// Tests exercise the Mac layout on every platform.
 pub(crate) fn lay(bar: &MenuBar, options: &LayoutOptions) -> Layout {
-    #[cfg(target_os = "linux")]
+    #[cfg(all(target_os = "linux", not(test)))]
     return craft::menu::desktop_layout(bar, craft::menu::Target::Linux, options);
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(any(not(target_os = "linux"), test))]
     craft::menu::mac_layout(bar, options)
+}
+
+/// Whether menus stay inside the window instead of the platform menu (macOS menu bar or Linux global menu).
+pub fn menus_in_window(app: &VectorcraftApp) -> bool {
+    if app.services.force_in_window_menus {
+        return true;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        app.session.prefs.menu_location == "inWindow"
+    }
+    #[cfg(not(target_os = "linux"))]
+    false
+}
+
+/// Whether the app should try to install a menu outside the window this run.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+pub fn wants_out_of_window_menu(app: &VectorcraftApp) -> bool {
+    !menus_in_window(app)
 }
 
 /// Whether the desktop shows menus outside the window right now.
@@ -29,12 +49,42 @@ pub(crate) fn has_out_of_window_menu(app: &VectorcraftApp) -> bool {
     app.services.native_menu.is_some()
 }
 
-/// Install the native menu bar from the app's menus; `None` without one (the in-window bar stays).
+/// Install the native menu bar from the app's menus; `None` without one (the in-window bar stays),
+/// including when the menus are kept in the window and when Linux has no panel registrar.
 /// The model is built first so the bar exists before the first frame.
 pub fn install(ctx: &egui::Context, app: &mut VectorcraftApp) -> Option<NativeMenu> {
+    if menus_in_window(app) {
+        return None;
+    }
     refresh(app, ctx);
     mac::install(ctx, &lay(&stated(app), &options()).bar)
 }
+
+/// What decides whether menus live outside the window; when this changes the installation is updated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PlacementKey {
+    pub force_in_window: bool,
+    pub menu_location: String,
+}
+
+/// Brings the out-of-window menu in line with the preferences and launch overrides.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+pub fn sync_installation(app: &mut VectorcraftApp, ctx: &egui::Context) {
+    let key = PlacementKey { force_in_window: app.services.force_in_window_menus, menu_location: app.session.prefs.menu_location.clone() };
+    let previous = app.services.menu_sync_key.replace(key.clone());
+    if previous.as_ref() == Some(&key) {
+        return;
+    }
+    if !wants_out_of_window_menu(app) {
+        app.services.native_menu = None;
+    } else if previous.is_some() {
+        // On the first pass startup has already installed the menu (or found no registrar): keep it.
+        app.services.native_menu = install(ctx, app);
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub fn sync_installation(_app: &mut VectorcraftApp, _ctx: &egui::Context) {}
 
 /// Once per frame, before the UI: take what the native menu reported and run the clicks.
 pub(crate) fn run(app: &mut VectorcraftApp, ctx: &egui::Context) {

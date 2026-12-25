@@ -285,7 +285,7 @@ pub(super) const PREF_PLACEMENT: &[Page] = &[
                     "swatchGroupFolders",
                 ],
             ),
-            section("Menus", &["menuToggleCheckmarks"]),
+            section("Menus", &["menuToggleCheckmarks", "menuLocation"]),
             section("Document Tabs", &["openDocumentsAsTabs", "largeTabs", "regularWidthTabTitles"]),
             section("Window", &["systemTitleBar", "appTitleBar", "linuxDisplayServer"]),
             section("UI Scaling", &["uiScaling", "scaleCursorWithUi"]),

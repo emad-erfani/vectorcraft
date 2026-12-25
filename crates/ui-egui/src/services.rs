@@ -143,8 +143,14 @@ pub struct Services {
     /// File → Print: the system's printers and print queue (desktop), the browser's print dialog
     /// (web). Without it Print saves the job as a PDF.
     pub print: Option<Box<dyn print::PrintService>>,
-    /// The macOS menu bar, when the desktop app installed one: the in-window menus are hidden then.
+    /// The macOS menu bar or the Linux global menu, when the desktop app installed one: the
+    /// in-window menus are hidden then.
     pub native_menu: Option<craft::menu::NativeMenu>,
+    /// `--in-window-menus` or `VECTORCRAFT_IN_WINDOW_MENUS`: keep the menus in the window even
+    /// when the saved menu location asks for the platform menu.
+    pub force_in_window_menus: bool,
+    /// The menu placement [`crate::menus::native::sync_installation`] last aligned to.
+    pub(crate) menu_sync_key: Option<crate::menus::native::PlacementKey>,
     /// The density of the display that shows most of the main window, in the window's points
     /// (before UI Scaling) per inch, from the physical size the system reports for that display.
     /// The desktop host keeps it current as the window moves between displays. With Display Print

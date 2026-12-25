@@ -11,7 +11,7 @@
 //! (Windows and Linux; `single_instance`).
 //!
 //! `--in-window-menus` (or `VECTORCRAFT_IN_WINDOW_MENUS=1`) keeps the menus inside the window on
-//! macOS instead of the macOS menu bar.
+//! macOS instead of the macOS menu bar, and on Linux instead of the desktop global menu.
 //!
 //! `--control <port>` (or `VECTORCRAFT_CONTROL_PORT`; a port from 0 to 65535, 0 picking a free
 //! one, or the app doesn't start) starts a localhost JSON-lines control server:
@@ -352,7 +352,7 @@ Options:
                                  (may be given more than once)
   --automation-write-root <dir>  Confine the files control requests write to <dir>
                                  (may be given more than once)
-  --in-window-menus              Keep the menus inside the window on macOS
+  --in-window-menus              Keep the menus inside the window on macOS and Linux
                                  (or VECTORCRAFT_IN_WINDOW_MENUS=1)
   --new-instance                 Open the files in a new window even when VectorCraft
                                  already runs (Windows and Linux)
@@ -1339,17 +1339,20 @@ fn main() -> std::process::ExitCode {
                 {
                     app = app.with_agents(agents);
                 }
+                #[cfg(any(target_os = "macos", target_os = "linux"))]
+                {
+                    app.services.force_in_window_menus = in_window_menus;
+                }
                 #[cfg(target_os = "macos")]
                 {
                     open_documents::set_ui(&cc.egui_ctx);
                     // The macOS menu bar, installed now so winit's default menu doesn't stay up.
-                    if !in_window_menus {
-                        app.services.native_menu = vectorcraft_ui_egui::menus::native::install(&cc.egui_ctx, &mut app);
-                    }
+                    app.services.native_menu = vectorcraft_ui_egui::menus::native::install(&cc.egui_ctx, &mut app);
                 }
-                // Linux global menu (xfce4-panel appmenu, KDE): `None` without a registrar.
+                // Linux global menu (xfce4-panel appmenu, KDE): `None` without a registrar, and
+                // when the saved choice or the launch override keeps the menus in the window.
                 #[cfg(target_os = "linux")]
-                if !in_window_menus {
+                {
                     app.services.native_menu = vectorcraft_ui_egui::menus::native::install(&cc.egui_ctx, &mut app);
                 }
                 #[cfg(not(target_os = "macos"))]

@@ -486,6 +486,10 @@ pub struct Prefs {
     pub regular_width_tab_titles: bool,
     /// Use fixed labels with checkmarks for menu rows that toggle a state.
     pub menu_toggle_checkmarks: bool,
+    /// Linux: `globalMenu` shows the menus in the desktop panel's global menu; `inWindow` keeps
+    /// them in the window. Applied live. `--in-window-menus` and `VECTORCRAFT_IN_WINDOW_MENUS`
+    /// still force the in-window menus.
+    pub menu_location: String,
     pub ui_scaling: f64,
     pub scale_cursor_with_ui: bool,
     /// UI language: `auto` (follow the system locale) or a language code such as `en`, `zh-hant`.
@@ -1165,6 +1169,7 @@ impl Default for Prefs {
             large_tabs: false,
             regular_width_tab_titles: false,
             menu_toggle_checkmarks: false,
+            menu_location: s("globalMenu"),
             ui_scaling: 1.0,
             scale_cursor_with_ui: false,
             interface_language: s("auto"),

@@ -805,6 +805,23 @@ fn explorer_app_icon_defaults_off_and_takes_only_a_boolean() {
     assert!(!s.prefs.explorer_app_icon);
 }
 
+/// User Interface › Menus › Menu location: Global menu by default, In window by value or label,
+/// and anything else is an error that changes nothing.
+#[test]
+fn menu_location_defaults_to_global_menu_and_validates() {
+    let mut s = Session::new();
+    assert_eq!(s.prefs.menu_location, "globalMenu");
+    s.execute("prefs.set", &json!({"key": "menuLocation", "value": "In window"})).unwrap();
+    assert_eq!(s.prefs.menu_location, "inWindow");
+    for bad in [json!("panel"), json!(""), json!(11), json!(null)] {
+        assert!(s.execute("prefs.set", &json!({"key": "menuLocation", "value": bad})).is_err(), "{bad}");
+        assert_eq!(s.prefs.menu_location, "inWindow");
+    }
+    assert_eq!(s.prefs.to_json()["menuLocation"], "inWindow");
+    s.execute("prefs.reset", &json!({"category": "User Interface"})).unwrap();
+    assert_eq!(s.prefs.menu_location, "globalMenu");
+}
+
 /// Performance › Linux Display Server (#1151): automatic by default, X11 by value or label, and
 /// anything else is an error that changes nothing.
 #[test]
