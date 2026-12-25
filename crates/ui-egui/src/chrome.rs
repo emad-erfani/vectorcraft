@@ -119,10 +119,11 @@ fn leading(ui: &mut Ui, app: &mut VectorcraftApp) {
     } else if !home && before && app.session.active().is_some() {
         app.ui.home = None;
     }
-    // With the macOS menu bar the menus are at the top of the screen instead. General › Alt Key Selects the Menu Bar
-    // decides whether a lone Alt and Alt with a letter reach this bar; F10 and clicks reach it either way.
+    // With the macOS menu bar or the Linux global menu, the menus are outside the window instead.
+    // General › Alt Key Selects the Menu Bar decides whether a lone Alt and Alt with a letter reach
+    // this bar; F10 and clicks reach it either way.
     let alt_keys = app.session.prefs.alt_selects_menu_bar;
-    if app.services.native_menu.is_none() && MenuBarUi::new(&app.menus.laid).alt_keys(alt_keys).show(ui).opened {
+    if !menus::native::has_out_of_window_menu(app) && MenuBarUi::new(&app.menus.laid).alt_keys(alt_keys).show(ui).opened {
         // A menu opened: File › Scripts lists the Scripts folder as it is now.
         crate::scripts_menu::refresh(app, ui.ctx());
     }
@@ -151,7 +152,7 @@ fn caption_title() -> &'static str {
 
 /// The raw title-bar values beyond the shell's layout and routed command state.
 pub(crate) fn title_version(app: &VectorcraftApp, ctx: &egui::Context) -> Option<u64> {
-    let native_menu = app.services.native_menu.is_some();
+    let native_menu = menus::native::has_out_of_window_menu(app);
     let (alt, menu_key) = ctx.input(|input| (input.modifiers.alt, input.key_pressed(egui::Key::F10)));
     let alt_id = egui::Id::unique(("title-bar-alt", ctx.viewport_id()));
     let was_alt = ctx.data_mut(|data| {
@@ -187,10 +188,11 @@ pub(crate) fn title_version(app: &VectorcraftApp, ctx: &egui::Context) -> Option
 
 /// The application bar, the body of the shell's title bar: brand mark, ArtCraft mark, Home and menus, then Discord,
 /// the search and the workspace switcher at the end. The title bar draws
-/// the caption buttons and drags the window; it shows the title only while the menus are in the macOS
-/// menu bar, where the bar has the room the menus leave.
+/// the caption buttons and drags the window; it shows the title only while the menus are outside the
+/// window, where the bar has the room the menus leave. Home and the trailing controls stay on the bar
+/// then, including when the desktop draws the window frame, so the row is not empty.
 pub fn app_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
-    let titled = app.services.native_menu.is_some();
+    let titled = menus::native::has_out_of_window_menu(app);
     let app = RefCell::new(app);
     // Both closures need the app; the bar runs them one after the other.
     let start = |ui: &mut Ui, _: &mut BodyCx<'_>| leading(ui, &mut app.borrow_mut());

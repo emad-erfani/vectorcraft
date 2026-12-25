@@ -710,6 +710,37 @@ fn the_artcraft_mark_sits_left_of_home_in_every_window_frame() {
     }
 }
 
+/// With the menus outside the window and the desktop drawing the frame, the app bar still holds Home
+/// and the trailing controls, and the in-window File, Edit and Object titles are gone.
+#[test]
+fn the_app_bar_keeps_home_when_the_global_menu_and_desktop_frame_are_on() {
+    use craft::host::target::WindowChrome;
+    use craft::menu::{Backend, Dispatch, Event, MenuBar, NativeMenu};
+
+    #[derive(Clone, Default)]
+    struct FakeMenu;
+
+    impl Backend for FakeMenu {
+        fn sync(&mut self, _bar: &MenuBar) {}
+        fn drain(&mut self) -> Vec<Event> {
+            Vec::new()
+        }
+        fn attach(&mut self, _dispatch: Dispatch) {}
+    }
+
+    crate::i18n::set_current(crate::i18n::Lang::EN);
+    let mut app = crate::VectorcraftApp::new(Session::new(), Default::default());
+    app.services.native_menu = Some(NativeMenu::new(Box::new(FakeMenu)));
+    let mut bar = Shown::new(app, egui::vec2(1600.0, 1000.0), |app, ui| app.ui(ui));
+    bar.fixture.os(craft::window::policy::Os::Linux).chrome(WindowChrome::Native);
+    bar.settle();
+    assert!(bar.app_bar_control("Home").is_some(), "Home stays on the bar: {:?}", bar.names());
+    assert!(bar.app_bar_control("Search commands").is_some(), "search stays on the bar: {:?}", bar.names());
+    for title in ["File", "Edit", "Object"] {
+        assert!(bar.app_bar_control(title).is_none(), "{title} is still drawn in the window: {:?}", bar.names());
+    }
+}
+
 /// A click on the ArtCraft mark opens the About dialog, and so do Enter and Space once Tab has reached the mark.
 #[test]
 fn the_artcraft_mark_opens_about_from_the_pointer_and_the_keyboard() {

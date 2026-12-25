@@ -2,8 +2,8 @@
 //! each frame, and synced after it.
 
 use craft::keymap::{Chord, CommandRef};
-use craft::menu::{Gate, ItemKind, LayoutOptions, MenuBar, NativeMenu, Node, mac};
 use craft::menu::Layout;
+use craft::menu::{Gate, ItemKind, LayoutOptions, MenuBar, NativeMenu, Node, mac};
 use craft::ui::runtime::commands::{FirePhase, FireSource, Fired, holder};
 
 use crate::VectorcraftApp;
@@ -22,6 +22,11 @@ pub(crate) fn lay(bar: &MenuBar, options: &LayoutOptions) -> Layout {
     return craft::menu::desktop_layout(bar, craft::menu::Target::Linux, options);
     #[cfg(not(target_os = "linux"))]
     craft::menu::mac_layout(bar, options)
+}
+
+/// Whether the desktop shows menus outside the window right now.
+pub(crate) fn has_out_of_window_menu(app: &VectorcraftApp) -> bool {
+    app.services.native_menu.is_some()
 }
 
 /// Install the native menu bar from the app's menus; `None` without one (the in-window bar stays).
