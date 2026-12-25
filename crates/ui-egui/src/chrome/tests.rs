@@ -741,6 +741,41 @@ fn the_app_bar_keeps_home_when_the_global_menu_and_desktop_frame_are_on() {
     }
 }
 
+/// With the menus outside the window, the VectorCraft mark sits next to Home even when the desktop
+/// draws the window frame, where the bar otherwise leaves the icon to the OS.
+#[test]
+fn the_logo_sits_next_to_home_while_the_global_menu_is_active() {
+    use craft::host::target::WindowChrome;
+    use craft::menu::{Backend, Dispatch, Event, MenuBar, NativeMenu};
+
+    #[derive(Clone, Default)]
+    struct FakeMenu;
+
+    impl Backend for FakeMenu {
+        fn sync(&mut self, _bar: &MenuBar) {}
+        fn drain(&mut self) -> Vec<Event> {
+            Vec::new()
+        }
+        fn attach(&mut self, _dispatch: Dispatch) {}
+    }
+
+    crate::i18n::set_current(crate::i18n::Lang::EN);
+    let mut without = app_bar_in(WindowChrome::Native);
+    assert!(without.app_bar_control("VectorCraft").is_none(), "the OS keeps the icon: {:?}", without.names());
+
+    let mut app = crate::VectorcraftApp::new(Session::new(), Default::default());
+    app.services.native_menu = Some(NativeMenu::new(Box::new(FakeMenu)));
+    let mut bar = Shown::new(app, egui::vec2(1600.0, 1000.0), |app, ui| {
+        use craft::ui::{runtime::env::WindowKey, shell::AppShell};
+        AppShell::new(WindowKey::main()).title_bar_if(true, |_| None, super::app_bar).show(ui, app);
+    });
+    bar.fixture.os(craft::window::policy::Os::Linux).chrome(WindowChrome::Native);
+    bar.settle();
+    let logo = bar.app_bar_control("VectorCraft").unwrap_or_else(|| panic!("the logo shows: {:?}", bar.names()));
+    let home = bar.app_bar_control("Home").expect("Home shows");
+    assert!(logo.rect.right() <= home.rect.left(), "the logo {:?} is left of Home {:?}", logo.rect, home.rect);
+}
+
 /// A click on the ArtCraft mark opens the About dialog, and so do Enter and Space once Tab has reached the mark.
 #[test]
 fn the_artcraft_mark_opens_about_from_the_pointer_and_the_keyboard() {

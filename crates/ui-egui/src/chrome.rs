@@ -95,10 +95,12 @@ impl Trailing {
     }
 }
 
-/// The start of the bar: the brand mark (the OS draws its own icon in a native frame), the ArtCraft mark, Home and the
-/// menus.
+/// The start of the bar: the brand mark, the ArtCraft mark, Home and the menus. The OS draws its own
+/// icon in a native frame, so the bar draws the mark there only while the menus are outside the window,
+/// next to Home.
 fn leading(ui: &mut Ui, app: &mut VectorcraftApp) {
-    if !matches!(WindowHost::of(ui.ctx()).frame(), Frame::Native) {
+    let native_frame = matches!(WindowHost::of(ui.ctx()).frame(), Frame::Native);
+    if !native_frame || menus::native::has_out_of_window_menu(app) {
         let image = || (*brand::image()).clone();
         Picture::new(tl!("VectorCraft"), brand::BRAND_KEY, image).show(ui);
     }
