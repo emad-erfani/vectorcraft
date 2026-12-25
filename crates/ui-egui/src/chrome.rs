@@ -153,8 +153,11 @@ fn caption_title() -> &'static str {
 }
 
 /// The raw title-bar values beyond the shell's layout and routed command state.
+/// The logo, the in-window menus and the titled caption follow whether the menus are outside the
+/// window, which the menu-location preference and the launch override decide.
 pub(crate) fn title_version(app: &VectorcraftApp, ctx: &egui::Context) -> Option<u64> {
     let native_menu = menus::native::has_out_of_window_menu(app);
+    let menus_in_window = menus::native::menus_in_window(app);
     let (alt, menu_key) = ctx.input(|input| (input.modifiers.alt, input.key_pressed(egui::Key::F10)));
     let alt_id = egui::Id::unique(("title-bar-alt", ctx.viewport_id()));
     let was_alt = ctx.data_mut(|data| {
@@ -174,7 +177,7 @@ pub(crate) fn title_version(app: &VectorcraftApp, ctx: &egui::Context) -> Option
         "title-slot",
         (
             (host.frame(), shell.window.state, shell.double_click),
-            native_menu,
+            (native_menu, menus_in_window),
             menus::home_showing(app),
             app.session.prefs.alt_selects_menu_bar,
             vectorcraft_plugins::safe_mode::active(),
