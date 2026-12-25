@@ -150,7 +150,7 @@ pub struct Services {
     /// when the saved menu location asks for the platform menu.
     pub force_in_window_menus: bool,
     /// The menu placement [`crate::menus::native::sync_installation`] last aligned to.
-    pub(crate) menu_sync_key: Option<crate::menus::native::PlacementKey>,
+    pub menu_sync_key: Option<crate::menus::native::PlacementKey>,
     /// The density of the display that shows most of the main window, in the window's points
     /// (before UI Scaling) per inch, from the physical size the system reports for that display.
     /// The desktop host keeps it current as the window moves between displays. With Display Print
